@@ -1,0 +1,10 @@
+{
+  "name": "moonlight-whitebox",
+  "private": true,
+  "scripts": { "test": "jest --coverage" },
+  "jest": {
+    "testMatch": ["**/whitebox_testovi.js"],
+    "collectCoverageFrom": ["logika.js"]
+  },
+  "devDependencies": { "jest": "^29.7.0" }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "moonlight-selenium",
+  "private": true,
+  "scripts": { "test": "mocha tests --timeout 90000" },
+  "devDependencies": { "mocha": "^10.8.2", "selenium-webdriver": "^4.27.0" }
+}
