@@ -66,6 +66,7 @@ Pravila su preuzeta iz funkcije `validateCardForm` (`assets/js/reservation.js`).
 | Datum isteka | N4: istekla godina | 12/25 | Greška: "Kartica je istekla." | TC-66 |
 | CVC | V4: 3 ili 4 cifre | 123 | Nema greške na polju; plaćanje se izvršava | TC-67 |
 | CVC | N5: prazno | (prazno) | Greška: "CVC mora imati 3 ili 4 cifre." | TC-68 |
+| Ime | N2: najmanje 2 znaka, ali bez slova | 123 | Greška: "Unesi ime i prezime (min 2 slova)." | TC-87 |
 
 ### 2.1.3 Recenzije i email gosta (F3)
 
@@ -257,5 +258,7 @@ _(Sulejman: kratak opis projekta, lista automatizovanih testova i rezultat pokre
 | TC_ID | Opis buga | Dokaz |
 |---|---|---|
 | | | dokazi/TC-XX_fail.png |
+
+| TC-86 | Polje "Ime na kartici" prihvata ime koje se sastoji samo od cifara (npr. 123). Poruka na formi traži "ime i prezime (min 2 slova)", ali se provjerava samo dužina (najmanje 2 znaka), pa plaćanje uspješno prođe. Očekivano: greška na polju. Stvarno: poruka "Plaćanje uspješno!" i rezervacija kreirana. | dokazi/TC-87_fail.png |
 
 # 7. Zaključak
