@@ -369,12 +369,46 @@ _(Almedin)_
 
 U folderu `selenium` pokrenuti `npm install`, zatim `npm test` (detaljno u `selenium/README_pokretanje.md`).
 
-_(Sulejman: kratak opis projekta, lista automatizovanih testova i rezultat pokretanja `npm test`)_
+Projekat koristi Node.js, paket `selenium-webdriver` (upravljanje Chrome preglednikom) i `mocha` (pokretanje testova). Svi testovi se izvršavaju direktno nad javnim URL-om aplikacije. Zajedničke funkcije (otvaranje preglednika, prijava, klik, čekanje elementa, odabir slobodnog sjedišta, popunjavanje kartice) nalaze se u `selenium/helpers.js`. Svaki test se nalazi u zasebnom fajlu čiji naziv počinje TC_ID-em iz `test_slucajevi.csv`.
 
-| TC_ID | Test fajl | Tip | Autor |
-|---|---|---|---|
-| TC-80 | selenium/tests/TC-80_placanje_ispravnom_karticom.test.js | pozitivan | Almedin |
-| TC-81 | selenium/tests/TC-81_placanje_isteklom_karticom.test.js | negativan | Almedin |
+Automatizovano je 6 testnih slučajeva iz prethodnih faza: 3 pozitivna i 3 negativna.
+
+| TC_ID | Test fajl | Šta provjerava | Tip | Autor |
+|---|---|---|---|---|
+| TC-16 | selenium/tests/TC-16_prijava_ispravni_podaci.test.js | Poruka 'Prijava uspješna.' i link 'Moje karte' u meniju | pozitivan | Amina |
+| TC-17 | selenium/tests/TC-17_prijava_pogresna_lozinka.test.js | Poruka 'Pogrešan email ili lozinka.', korisnik ostaje na /prijava | negativan | Amina |
+| TC-53 | selenium/tests/TC-53_admin_pristup_admin_panelu.test.js | Administrator vidi Admin panel na /admin | pozitivan | Sulejman |
+| TC-54 | selenium/tests/TC-54_admin_bez_pristupa.test.js | Običan korisnik na /admin dobija 'Nemate pristup' | negativan | Sulejman |
+| TC-80 | selenium/tests/TC-80_placanje_ispravnom_karticom.test.js | Plaćanje ispravnom karticom, sjedište postaje zauzeto | pozitivan | Almedin |
+| TC-81 | selenium/tests/TC-81_placanje_isteklom_karticom.test.js | Poruka 'Kartica je istekla.', sjedište ostaje slobodno | negativan | Almedin |
+
+Rezultat pokretanja `npm test`:
+
+```
+> mocha tests --timeout 90000
+
+  TC-16 Prijava s ispravnim podacima
+    √ Prikazana poruka "Prijava uspješna." i u meniju se pojavljuje "Moje karte" (5231ms)
+
+  TC-17 Prijava s pogrešnom lozinkom
+    √ Prikazana poruka "Pogrešan email ili lozinka." i korisnik ostaje neprijavljen (4171ms)
+
+  TC-53 Administrator otvara admin panel
+    √ Prikazuje se Admin panel (445ms)
+
+  TC-54 Običan korisnik nema pristup admin panelu
+    √ Prikazuje se "Nemate pristup" (254ms)
+
+  TC-80 Rezervacija i placanje ispravnom karticom
+    √ Prikazana poruku o uspjesnom placanju i sjedište postaje zauzeto (3859ms)
+
+  TC-81 Placanje isteklom karticom
+    √ Prikazano "Kartica je istekla." i sjediste ostaje slobodno (5341ms)
+
+  6 passing (1m)
+```
+
+Svih 6 automatizovanih testova prolazi (pokrenuto 15.12.2026).
 
 # 6. Pronađeni bugovi
 
@@ -384,3 +418,23 @@ _(Sulejman: kratak opis projekta, lista automatizovanih testova i rezultat pokre
 | TC-87 | Polje "Ime na kartici" prihvata ime koje se sastoji samo od cifara (npr. 123). Poruka na formi traži "ime i prezime (min 2 slova)", ali se provjerava samo dužina (najmanje 2 znaka), pa plaćanje uspješno prođe. Očekivano: greška na polju. Stvarno: poruka "Plaćanje uspješno!" i rezervacija kreirana. | dokazi/TC-87_fail.png |
 
 # 7. Zaključak
+
+Aplikacija Moonlight Cinema testirana je kroz tri funkcionalnosti: registraciju i prijavu, rezervaciju s plaćanjem karticom, te pregled i otkazivanje karata, recenzije i pristup admin dijelu. Ukupno je izvršeno **83 testna slučaja** iz `test_slucajevi.csv`: **81 je prošao (Pass), a 2 nisu (Fail)**.
+
+| Tehnika | Broj testnih slučajeva | Pass | Fail |
+|---|---|---|---|
+| Ekvivalentno particioniranje i analiza graničnih vrijednosti | 56 | 55 | 1 (TC-87) |
+| Tabela odlučivanja | 7 | 7 | 0 |
+| Tranzicija stanja | 10 | 9 | 1 (TC-51) |
+| Pogađanje pogreške | 5 | 5 | 0 |
+| White-box (logika.js) | 3 slučaja u CSV-u, 18 jediničnih testova | 18 | 0 |
+| Selenium automatizacija | 2 u CSV-u (TC-80, TC-81); ukupno 6 automatizovanih testova (i TC-16, TC-17, TC-53, TC-54) | 6 | 0 |
+
+Formalne tehnike su pokazale da aplikacija dobro provjerava ulazne podatke na granicama i u nevalidnim klasama, i to i u pregledniku i na serveru (npr. ocjene 0 i 6 poslane direktno serveru su odbijene). White-box testovi postigli su 100% pokrivenost iskaza i 100% pokrivenost odluka za `logika.js`. Pogađanjem pogreške nije pronađen sigurnosni propust: SQL izraz, HTML u imenu, pristup tuđoj karti i upload pogrešnog fajla su ispravno odbijeni.
+
+Pronađene su dvije greške:
+
+- **TC-51:** server dozvoljava ponovno otkazivanje već otkazane rezervacije, jer se pri otkazivanju ne provjerava status rezervacije. Ovo je ozbiljnija greška, jer ponovno otkazivanje oslobađa sjedišta koja su u međuvremenu mogla biti prodana drugom korisniku. Preporuka: u `cancelReservationForUser` dozvoliti otkazivanje samo rezervacija u statusu `pending` ili `paid`.
+- **TC-87:** polje „Ime na kartici“ prihvata ime od samih cifara, iako poruka traži slova. Preporuka: uz dužinu provjeravati i da ime sadrži slova.
+
+Rezultati istraživačkog testiranja opisani su u sekciji 4.2.
