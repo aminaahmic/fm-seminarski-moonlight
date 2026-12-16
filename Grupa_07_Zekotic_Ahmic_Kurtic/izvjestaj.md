@@ -346,24 +346,83 @@ Na osnovu iskustva sa sličnim aplikacijama pretpostavljena su mjesta na kojima 
 | 4 | Upload pogrešnog tipa fajla kao dokaza o invaliditetu (.txt) | Server čuva fajl, pa bi mogao primiti opasan sadržaj | TC-28 | Pass: 'Dozvoljeni su samo JPG, PNG, WEBP i PDF fajlovi.' |
 | 5 | Ručna izmjena ID-a rezervacije u URL-u za preuzimanje karte | Korisnik bi mogao vidjeti tuđu kartu | TC-29 | Pass: tuđa karta se ne prikazuje |
 
-Svih 5 pretpostavljenih slabih mjesta je dobro zaštićeno. Greške su ipak pronađene na drugim mjestima (TC-51 i TC-87, sekcija 6).
+Svih 5 pretpostavljenih slabih mjesta je dobro zaštićeno. Greške su ipak pronađene na drugim mjestima (TC-51, TC-87, TC-88 i TC-89, sekcija 6).
 
 ## 4.2 Istraživačko testiranje (Exploratory Testing)
 
-_(Almedin)_
-
-- **Charter:**
+- **Charter:** Istražiti put od izbora filma preko rezervacije i plaćanja do karte i otkazivanja, na desktop i mobilnom prikazu, s ciljem pronalaska grešaka u toku i porukama.
 - **Trajanje:** 45 minuta
-- **Tester:**
-- **Datum:**
+- **Tester:** Almedin Kurtić
+- **Datum:** 15.12.2026.
+- **Okruženje:** Google Chrome (desktop) i mobilni prikaz u DevTools-u (iPhone SE, Samsung Galaxy Z Fold 6)
+- **Nalog:** korisnički račun iz tabele testnih računa
 
 ### Bilješke sa sesije
 
 | Vrijeme (min) | Šta je urađeno | Šta je primijećeno |
 |---|---|---|
-| | | |
+| 0–8 | Registracija, prijava, pregled svih filmova | Sve radi ispravno |
+| 0–8 | Pregled postera i slika | Sve slike se učitavaju |
+| 0–8 | Provjera linkova | Svi linkovi rade, osim trailera za film Sicario (video je uklonjen sa YouTubea), vidi Z5 |
+| 0–8 | Pregled opisa filmova | Opisi su ispravni, tekst se nigdje ne prelijeva niti izlazi iz okvira |
+| 0–8 | Recenzija filma bez kupljene karte | Greška:Nije moguće ocijeniti film bez kupljene karte |
+| 0–8 | Recenzija samo s ocjenom, pa samo s komentarom | Samo ocjena: potvrda da će se recenzija poslati bez komentara. Samo komentar: prikazuje se greška |
+| 8–23 | Pokušaj rezervacije za datum u prošlosti | Nije moguće, prošli datumi su sivi (grayed-out) i jasno je da se ne mogu odabrati |
+| 8–23 | Odabir sjedišta, "Plati na blagajni" | Radi ispravno, sjedišta postaju zauzeta |
+| 8–23 | Označavanje i odznačavanje sjedišta | Radi ispravno |
+| 8–23 | Odabir više sjedišta | Cijena se ispravno sabira |
+| 8–23 | Plaćanje karticom, datum isteka `12/89` | Kartica je prihvaćena, iako je datum nerealan (kartica važe 2-5 godina), vidi Z1 |
+| 8–23 | Brisanje datuma isteka kartice tasterom Backspace | Kad se obriše godina, dalji Backspace ne briše mjesec, vidi TC-88 |
+| 8–23 | Odabir invalidskog sjedišta | Prikazuje se obavijest da je potreban dokaz o invaliditetu, ali prolazi bilo koji fajl ispravnog formata, vidi Z3 |
+| 8–23 | Plaćanje karticom, povratak na izbor sjedišta, pa ponovo plaćanje | Uneseni podaci ostaju sačuvani |
+| 8–23 | Broj kartice `0000 0000 0000 0000` | Plaćanje uspješno, vidi Z2 |
+| 8–23 | Ime na kartici `@1`, ostali podaci ispravni | Rezervacija prolazi, već poznata greška u TC-87 |
+| 8–23 | Mjesec isteka `15` | Prikazuje se greška da je raspon mjeseca 01-12 |
+| 8–23 | Dupli klik na "Plati" | Ne pravi se dupla rezervacija |
+| 8–23 | Osvježavanje stranice odmah nakon klika na "Plati" | Plaćanje se prekida i rezervacija se ne kreira |
+| 8–23 | Klik na "Nazad" odmah nakon klika na "Plati" | Forma se zatvori, ali se plaćanje izvrši, vidi Z4 |
+| 23–29 | Tab "Filmovi": pretraga po nazivu | Pretraga je automatska pri unosu i radi i za tekst iz sredine naziva |
+| 23–29 | Filter po žanru | Radi ispravno |
+| 23–29 | Filter po datumu, datum 10 dana u prošlosti | Filmovi se i dalje prikazuju, a pri rezervaciji se prošli datum ne može odabrati, vidi Z6 |
+| 23–29 | Filteri po trajanju i po sali | Rade ispravno |
+| 29–38 | Tab "Moje karte" | Prikazuju se statusi "Rezervisana" (plaća se na blagajni) i "Kupljena" (plaćeno karticom) |
+| 29–38 | Prikaz QR koda i skeniranje | QR radi, skeniranjem se dobije broj karte (npr. "MC-43") |
+| 29–38 | "Plati odmah" na rezervisanoj karti | Plaćanje karticom radi |
+| 29–38 | "Plati odmah" na karti koja sadrži više običnih i jedno invalidsko sjedište | Dokaz o invaliditetu se ne može zaobići |
+| 29–38 | Kupljena karta | Moguće je preuzeti račun, tj. kartu |
+| 29–38 | Otkazivanje rezervisane karte | Traži se potvrda, nakon potvrde karta je otkazana |
+| 29–38 | Otkazivanje kupljene karte | Prikazuje se obavijest da će novac biti vraćen |
+| 29–38 | Provjera sjedišta nakon otkazivanja | Sjedišta ponovo postaju slobodna |
+| 38–45 | Prijava, izbor filma, rezervacija, otkazivanje i recenzija u mobilnom prikazu (iPhone SE i Z Fold 6) | Sve radi kao na desktopu. Na Z Fold 6 je teže odabrati sjedište zbog sitnog prikaza, vidi Z7 |
+| 38–45 | Ručna izmjena URL-a u `rezervacija?mid=9999` | Stranica ostaje na "Učitavanje odabranog filma...", vidi TC-89 |
+| 38–45 | Isto sjedište u dva taba: plaćanje u prvom, pa u drugom | U drugom tabu se prikazuje da je sjedište zauzeto, dvostruka rezervacija nije moguća |
 
 ### Pronađene greške
+
+| ID | Opis | Koraci | Očekivano | Stvarno | Dokaz |
+|---|---|---|---|---|---|
+| TC-88 | Mjesec u datumu isteka kartice ne može se obrisati tasterom Backspace | 1. Na formi za plaćanje upisano `1228` u polje datuma. 2. Pritisnuti Backspace dok se ne obriše godina. 3. Nastavi pritiskati Backspace. | Brišu se i cifre mjeseca | Ostaje `12/`, mjesec se ne može obrisati | dokazi/TC-88_fail.png |
+| TC-89 | Nepostojeći film u URL-u: stranica beskonačno "učitava" | Otvori `/rezervacija?mid=9999` | Poruka da film ne postoji ili preusmjeravanje na stranicu 404 | Stalno se prikazuje "Učitavanje odabranog filma...", bez poruke greške | dokazi/TC-89_fail.png |
+
+Pored ovih grešaka, ime `@1` (pronađeno u ovoj sesiji) prolazi isto kao ime `123`, vidi TC-87 u sekciji 6.
+
+### Zapažanja i slabosti
+
+| ID | Zapažanje | Dokaz |
+|---|---|---|
+| Z1 | Datum isteka nema gornju granicu: `12/89` je prihvaćen, iako kartica ne važi toliko dugo | dokazi/Z1_istek_12-89.png |
+| Z2 | Broj kartice `0000 0000 0000 0000` je prihvaćen, jer se provjerava samo broj cifara, a ne ispravnost broja | dokazi/Z2_kartica_nule.png |
+| Z3 | Kao dokaz o invaliditetu prolazi bilo koji fajl ispravnog formata (JPG, PNG, PDF), sadržaj se ne provjerava | dokazi/Z3_dokaz_invaliditet.png |
+| Z4 | Klik na "Nazad" odmah nakon "Plati" zatvara formu, ali se plaćanje ipak izvrši, pa korisnik ne vidi potvrdu u formi | dokazi/Z4_nazad_placanje.png |
+| Z5 | Trailer za film Sicario nije dostupan (video uklonjen sa YouTubea) | dokazi/Z5_trailer_sicario.png |
+| Z6 | Filter po datumu u prošlosti i dalje prikazuje filmove, iako se oni za taj datum ne mogu rezervisati | dokazi/Z6_filter_datum.png |
+| Z7 | Na Z Fold 6 su sjedišta sitna i teško ih je odabrati | dokazi/Z7_zfold_sjedista.png |
+
+- Ove stavku ne smatram greškom nego prijedlogom: pri pregledu filmova bi bilo praktično kad bi se film otvarao klikom na cijelu karticu, a ne samo na dugme "Saznaj više".
+
+### Zaključak sesije
+
+U 45 minuta pokriven je cijeli put korisnika: pregled filmova i filtera, izbor termina i sjedišta, plaćanje karticom i na blagajni, Moje karte, otkazivanje i mobilni prikaz. Nađene su dvije greške (TC-88 i TC-89), potvrđen je i propust validacije imena iz TC-87 (`@1`), i zabilježeno sedam slabosti (Z1–Z7), većinom u validaciji forme za karticu koja se radi u pregledniku. Glavni tok (rezervacija, plaćanje, otkazivanje, oslobađanje sjedišta) radi ispravno i na desktopu i na mobilnom prikazu, a dupli klik i isto sjedište u dva taba ne prave dvostruku rezervaciju.
 
 # 5. Automatizacija testiranja (Selenium + JavaScript)
 
@@ -415,11 +474,13 @@ Svih 6 automatizovanih testova prolazi (pokrenuto 15.12.2026).
 | TC_ID | Opis buga | Dokaz |
 |---|---|---|
 | TC-51 | Server dozvoljava ponovno otkazivanje već otkazane rezervacije. Zahtjev `mc_cancel_reservation` s ID-em otkazane rezervacije vraća 'Rezervacija je otkazana.', jer `cancelReservationForUser` provjerava samo da li rezervacija pripada korisniku, a ne i njen status. Očekivano: poruka greške (nevalidni prelaz Otkazana -> Otkazana). Moguća posljedica (iz koda): ponovno otkazivanje oslobađa sjedišta te rezervacije, pa ako je sjedište u međuvremenu prodano drugom korisniku, moglo bi ponovo postati slobodno i biti prodano dva puta. | dokazi/TC-51_fail.png |
-| TC-87 | Polje "Ime na kartici" prihvata ime koje se sastoji samo od cifara (npr. 123). Poruka na formi traži "ime i prezime (min 2 slova)", ali se provjerava samo dužina (najmanje 2 znaka), pa plaćanje uspješno prođe. Očekivano: greška na polju. Stvarno: poruka "Plaćanje uspješno!" i rezervacija kreirana. | dokazi/TC-87_fail.png |
+| TC-87 | Polje "Ime na kartici" prihvata ime koje se sastoji samo od cifara (npr. 123). Poruka na formi traži "ime i prezime (min 2 slova)", ali se provjerava samo dužina (najmanje 2 znaka), pa plaćanje uspješno prođe. Očekivano: greška na polju. Stvarno: poruka "Plaćanje uspješno!" i rezervacija kreirana. Isto vrijedi za ime `@1` (pronađeno u istraživačkoj sesiji). | dokazi/TC-87_fail.png |
+| TC-88 | Mjesec u datumu isteka kartice ne može se obrisati tasterom Backspace. Kad se obriše godina, u polju ostaje npr. `12/` i dalji Backspace ne briše mjesec. Očekivano: brišu se i cifre mjeseca. | dokazi/TC-88_fail.png |
+| TC-89 | Otvaranje `rezervacija?mid=9999` (nepostojeći film): stranica stalno prikazuje "Učitavanje odabranog filma...". Pri neuspješnom odgovoru servera funkcija samo završi, a indikator učitavanja se ne sakrije. Očekivano: poruka da film ne postoji ili preusmjeravanje na 404. | dokazi/TC-89_fail.png |
 
 # 7. Zaključak
 
-Aplikacija Moonlight Cinema testirana je kroz tri funkcionalnosti: registraciju i prijavu, rezervaciju s plaćanjem karticom, te pregled i otkazivanje karata, recenzije i pristup admin dijelu. Ukupno je izvršeno **83 testna slučaja** iz `test_slucajevi.csv`: **81 je prošao (Pass), a 2 nisu (Fail)**.
+Aplikacija Moonlight Cinema testirana je kroz tri funkcionalnosti: registraciju i prijavu, rezervaciju s plaćanjem karticom, te pregled i otkazivanje karata, recenzije i pristup admin dijelu. Ukupno je izvršeno **85 testnih slučajeva** iz `test_slucajevi.csv`: **81 je prošao (Pass), a 4 nisu (Fail)**.
 
 | Tehnika | Broj testnih slučajeva | Pass | Fail |
 |---|---|---|---|
@@ -427,14 +488,17 @@ Aplikacija Moonlight Cinema testirana je kroz tri funkcionalnosti: registraciju 
 | Tabela odlučivanja | 7 | 7 | 0 |
 | Tranzicija stanja | 10 | 9 | 1 (TC-51) |
 | Pogađanje pogreške | 5 | 5 | 0 |
+| Istraživačko testiranje | 2 | 0 | 2 (TC-88, TC-89) |
 | White-box (logika.js) | 3 slučaja u CSV-u, 18 jediničnih testova | 18 | 0 |
 | Selenium automatizacija | 2 u CSV-u (TC-80, TC-81); ukupno 6 automatizovanih testova (i TC-16, TC-17, TC-53, TC-54) | 6 | 0 |
 
 Formalne tehnike su pokazale da aplikacija dobro provjerava ulazne podatke na granicama i u nevalidnim klasama, i to i u pregledniku i na serveru (npr. ocjene 0 i 6 poslane direktno serveru su odbijene). White-box testovi postigli su 100% pokrivenost iskaza i 100% pokrivenost odluka za `logika.js`. Pogađanjem pogreške nije pronađen sigurnosni propust: SQL izraz, HTML u imenu, pristup tuđoj karti i upload pogrešnog fajla su ispravno odbijeni.
 
-Pronađene su dvije greške:
+Pronađene su četiri greške:
 
 - **TC-51:** server dozvoljava ponovno otkazivanje već otkazane rezervacije, jer se pri otkazivanju ne provjerava status rezervacije. Ovo je ozbiljnija greška, jer ponovno otkazivanje oslobađa sjedišta koja su u međuvremenu mogla biti prodana drugom korisniku. Preporuka: u `cancelReservationForUser` dozvoliti otkazivanje samo rezervacija u statusu `pending` ili `paid`.
 - **TC-87:** polje „Ime na kartici“ prihvata ime od samih cifara, iako poruka traži slova. Preporuka: uz dužinu provjeravati i da ime sadrži slova.
+- **TC-88:** mjesec u datumu isteka kartice ne može se obrisati tasterom Backspace. Preporuka: u funkciji `formatExpirySmart` omogućiti brisanje i kad polje završava znakom `/`.
+- **TC-89:** za nepostojeći film u URL-u stranica za rezervaciju stalno prikazuje "Učitavanje...". Preporuka: u `loadFilmCard` sakriti indikator i prikazati poruku kad server vrati grešku.
 
-Rezultati istraživačkog testiranja opisani su u sekciji 4.2.
+Istraživačko testiranje je pokazalo i slabosti validacije forme za karticu (Z1–Z3): datum isteka bez gornje granice, broj kartice od samih nula i ime bez slova prolaze, jer se validacija radi samo u pregledniku i provjerava samo dužinu unosa. Zbog toga bi bilo korisno dodati provjeru ispravnosti broja kartice (Luhn algoritam) i gornju granicu godine isteka(trenutna godina + 5). Kao prijedlog poboljšanja upotrebljivosti navodimo da se film otvara klikom na cijelu karticu, a ne samo na dugme "Saznaj više".
